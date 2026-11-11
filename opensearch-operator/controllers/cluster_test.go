@@ -382,6 +382,7 @@ var _ = Describe("Cluster Reconciler", Ordered, func() {
 		})
 		It("should create a discovery service", func() {
 			discoveryName := fmt.Sprintf("%s-discovery", OpensearchCluster.Name)
+			discoveryHost := fmt.Sprintf("%s.%s.svc.%s", discoveryName, OpensearchCluster.Namespace, helpers.ClusterDnsBase())
 			Eventually(func() error {
 				return k8sClient.Get(context.Background(), types.NamespacedName{
 					Name:      discoveryName,
@@ -406,7 +407,7 @@ var _ = Describe("Cluster Reconciler", Ordered, func() {
 						return sts.Spec.Template.Spec.Containers[0].Env
 					}, timeout, interval).Should(ContainElement(corev1.EnvVar{
 						Name:  "discovery.seed_hosts",
-						Value: discoveryName,
+						Value: discoveryHost,
 					}))
 				}(nodePool)
 			}

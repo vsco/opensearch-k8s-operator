@@ -669,7 +669,7 @@ func BuildClusterSvcHostName(instance *opensearchv1.OpenSearchCluster) string {
 // BuildDiscoverySvcHostName builds the headless discovery service host name as
 // {cluster-name}-discovery.{namespace}.svc.{dns-base}
 func BuildDiscoverySvcHostName(instance *opensearchv1.OpenSearchCluster) string {
-	return fmt.Sprintf("%s.%s.svc.%s", builders.DiscoveryServiceName(instance), instance.Namespace, helpers.ClusterDnsBase())
+	return builders.DiscoveryServiceHost(instance)
 }
 
 func (r *SecurityconfigReconciler) handleExistingSecurityConfigJob(

@@ -788,7 +788,7 @@ func NewSTSForNodePool(
 								},
 								{
 									Name:  "discovery.seed_hosts",
-									Value: DiscoveryServiceName(cr),
+									Value: DiscoveryServiceHost(cr),
 								},
 								{
 									Name:  "cluster.name",
@@ -1271,7 +1271,7 @@ func NewBootstrapPod(
 		},
 		{
 			Name:  "discovery.seed_hosts",
-			Value: DiscoveryServiceName(cr),
+			Value: DiscoveryServiceHost(cr),
 		},
 		{
 			Name:  "cluster.name",
@@ -1609,6 +1609,13 @@ func StsName(cr *opensearchv1.OpenSearchCluster, nodePool *opensearchv1.NodePool
 
 func DiscoveryServiceName(cr *opensearchv1.OpenSearchCluster) string {
 	return fmt.Sprintf("%s-discovery", cr.Name)
+}
+
+// DiscoveryServiceHost is the FQDN of the headless discovery Service.
+// discovery.seed_hosts must be this name. The Service name alone is a single
+// label, and the search namespace resolves that as <name>.cluster.local.
+func DiscoveryServiceHost(cr *opensearchv1.OpenSearchCluster) string {
+	return fmt.Sprintf("%s.%s.svc.%s", DiscoveryServiceName(cr), cr.Namespace, helpers.ClusterDnsBase())
 }
 
 func BootstrapPodName(cr *opensearchv1.OpenSearchCluster) string {

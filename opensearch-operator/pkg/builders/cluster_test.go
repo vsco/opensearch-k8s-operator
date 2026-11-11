@@ -723,6 +723,23 @@ var _ = Describe("Builders", func() {
 			Expect(NewDiscoveryServiceForCR(&clusterObject).Spec.PublishNotReadyAddresses).To(BeTrue())
 		})
 
+		It("should set discovery.seed_hosts to the discovery service FQDN", func() {
+			clusterObject := ClusterDescWithVersion("2.2.1")
+			clusterObject.Name = "search-opensearch"
+			clusterObject.Namespace = "search"
+			want := corev1.EnvVar{
+				Name:  "discovery.seed_hosts",
+				Value: fmt.Sprintf("search-opensearch-discovery.search.svc.%s", helpers.ClusterDnsBase()),
+			}
+
+			bootstrap := NewBootstrapPod(&clusterObject, nil, nil)
+			Expect(bootstrap.Spec.Containers[0].Env).To(ContainElement(want))
+
+			nodePool := opensearchv1.NodePool{Component: "cluster-manager"}
+			sts := NewSTSForNodePool("foobar", &clusterObject, nodePool, "foobar", nil, nil)
+			Expect(sts.Spec.Template.Spec.Containers[0].Env).To(ContainElement(want))
+		})
+
 		It("should use General.DefaultRepo for the InitHelper image if configured", func() {
 			clusterObject := ClusterDescWithVersion("2.2.1")
 			customRepository := "mycustomrepo.cr"
